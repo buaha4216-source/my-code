@@ -3,9 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Portofolio Pribadi</title>
+  <title>Portofolio 3D Interaktif</title>
   <style>
-    /* Reset & Dasar */
     * {
       margin: 0;
       padding: 0;
@@ -15,209 +14,235 @@
 
     body {
       font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-      background-color: #070709;
-      color: #f0f0f5;
+      background-color: #050507;
+      color: #f2eef7;
       overflow-x: hidden;
-      position: relative;
+      perspective: 1200px;
       line-height: 1.6;
     }
 
-    /* Efek Latar Belakang Gradasi Merah Crimson, Ungu Keabuan, Merah Redup */
-    body::before {
-      content: "";
+    /* Canvas 3D WebGL di belakang */
+    #bg-3d {
       position: fixed;
-      top: -20%;
-      left: -10%;
-      width: 70vw;
-      height: 70vw;
-      background: radial-gradient(circle, rgba(220, 20, 60, 0.35) 0%, rgba(110, 20, 60, 0.18) 40%, rgba(50, 30, 60, 0) 70%);
-      filter: blur(90px);
-      z-index: -1;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 0;
       pointer-events: none;
     }
 
-    body::after {
-      content: "";
+    /* Pendaran gradasi crimson & ungu */
+    .ambient-glow {
       position: fixed;
-      bottom: -20%;
-      right: -10%;
-      width: 65vw;
-      height: 65vw;
-      background: radial-gradient(circle, rgba(139, 0, 50, 0.35) 0%, rgba(70, 40, 80, 0.2) 45%, rgba(0, 0, 0, 0) 75%);
-      filter: blur(100px);
-      z-index: -1;
+      inset: 0;
+      z-index: 1;
       pointer-events: none;
+      background:
+        radial-gradient(circle at 15% 20%, rgba(220, 20, 60, 0.28), transparent 45%),
+        radial-gradient(circle at 85% 75%, rgba(120, 40, 160, 0.25), transparent 50%),
+        radial-gradient(circle at 50% 50%, rgba(139, 0, 50, 0.15), transparent 65%);
+      filter: blur(40px);
     }
 
-    /* Navigasi Atas */
+    /* Navigasi 3D Glass */
     header {
       position: fixed;
       top: 0;
       width: 100%;
       z-index: 100;
-      backdrop-filter: blur(14px);
-      background: rgba(10, 8, 12, 0.65);
-      border-bottom: 1px solid rgba(220, 20, 60, 0.25);
+      backdrop-filter: blur(16px);
+      background: rgba(8, 6, 12, 0.6);
+      border-bottom: 1px solid rgba(220, 20, 60, 0.3);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
     }
 
     nav {
       max-width: 1100px;
       margin: 0 auto;
-      padding: 16px 24px;
+      padding: 14px 20px;
       display: flex;
       justify-content: center;
-      gap: 12px;
+      gap: 10px;
       flex-wrap: wrap;
     }
 
     nav a {
-      color: #e0dbe5;
+      color: #e6dfee;
       text-decoration: none;
-      font-size: 0.92rem;
-      font-weight: 500;
-      padding: 8px 18px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      padding: 8px 16px;
       border-radius: 999px;
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(255, 255, 255, 0.04);
       transition: all 0.3s ease;
-      letter-spacing: 0.5px;
+      transform-style: preserve-3d;
     }
 
     nav a:hover {
       color: #fff;
-      border-color: rgba(220, 20, 60, 0.8);
-      background: rgba(220, 20, 60, 0.2);
-      box-shadow: 0 0 18px rgba(220, 20, 60, 0.45);
-      transform: translateY(-2px);
+      border-color: #ff2a55;
+      background: rgba(220, 20, 60, 0.25);
+      box-shadow: 0 0 22px rgba(220, 20, 60, 0.65);
+      transform: translateY(-3px) translateZ(10px);
     }
 
-    /* Container Umum */
     .container {
-      max-width: 1000px;
+      position: relative;
+      z-index: 5;
+      max-width: 1050px;
       margin: 0 auto;
-      padding: 120px 24px 60px;
+      padding: 110px 22px 60px;
     }
 
-    /* Beranda (Hero) */
+    /* Hero 3D */
     .hero {
       display: flex;
       flex-direction: column;
       align-items: center;
       text-align: center;
-      min-height: 80vh;
+      min-height: 82vh;
       justify-content: center;
-      gap: 24px;
+      gap: 22px;
+      transform-style: preserve-3d;
     }
 
-    .foto-wrapper {
+    /* Bingkai foto 3D berputar & bereaksi terhadap mouse */
+    .foto-3d-wrap {
+      perspective: 900px;
+      transform-style: preserve-3d;
+    }
+
+    .foto-3d {
       position: relative;
-      width: 180px;
-      height: 180px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      width: 190px;
+      height: 190px;
+      border-radius: 50%;
+      transform-style: preserve-3d;
+      transition: transform 0.15s ease-out;
+      animation: floatFoto 5s ease-in-out infinite;
     }
 
-    .foto-wrapper::before {
+    .foto-3d::before {
       content: "";
       position: absolute;
-      inset: -8px;
+      inset: -10px;
       border-radius: 50%;
-      background: conic-gradient(from 0deg, #dc143c, #8b1e5b, #4a2c5a, #b0103a, #dc143c);
-      filter: blur(12px);
-      opacity: 0.85;
-      animation: rotateGlow 8s linear infinite;
-      z-index: 0;
+      background: conic-gradient(from 0deg, #dc143c, #8b1e5b, #5a2a82, #ff2a55, #dc143c);
+      filter: blur(16px);
+      opacity: 0.9;
+      transform: translateZ(-25px);
     }
 
-    .foto-wrapper img {
-      position: relative;
-      z-index: 1;
+    .foto-3d::after {
+      content: "";
+      position: absolute;
+      inset: -6px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 107, 129, 0.65);
+      transform: translateZ(25px);
+      box-shadow: 0 0 25px rgba(220, 20, 60, 0.8);
+    }
+
+    .foto-3d img {
       width: 100%;
       height: 100%;
       object-fit: cover;
       border-radius: 50%;
-      border: 3px solid rgba(255, 255, 255, 0.15);
-      background: #1a1118;
+      border: 3px solid rgba(255, 255, 255, 0.18);
+      background: #170d14;
+      position: relative;
+      z-index: 2;
     }
 
-    @keyframes rotateGlow {
-      0% { transform: rotate(0deg); }
-      100% { transform: rotate(360deg); }
+    @keyframes floatFoto {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-12px); }
     }
 
     .hero h1 {
-      font-size: 2.5rem;
-      font-weight: 700;
-      background: linear-gradient(90deg, #ffffff, #ff6b81, #b388ff);
+      font-size: 2.7rem;
+      font-weight: 800;
+      background: linear-gradient(90deg, #ffffff, #ff4d6d, #b388ff);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
-      letter-spacing: -0.5px;
+      text-shadow: 0 10px 30px rgba(220, 20, 60, 0.35);
+      transform: translateZ(40px);
     }
 
     .hero p {
-      max-width: 550px;
-      color: #b8b0c0;
+      max-width: 560px;
+      color: #bfb5ca;
       font-size: 1.05rem;
+      transform: translateZ(25px);
     }
 
-    /* Kartu Section */
+    /* Section & Kartu 3D Tilt */
     section {
-      padding: 70px 0 20px;
+      padding: 60px 0 20px;
+      transform-style: preserve-3d;
     }
 
     .section-title {
-      font-size: 1.7rem;
-      margin-bottom: 28px;
+      font-size: 1.75rem;
+      margin-bottom: 26px;
       display: inline-block;
       background: linear-gradient(90deg, #ff4d6d, #b388ff);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
-      border-bottom: 2px solid rgba(220, 20, 60, 0.35);
+      border-bottom: 2px solid rgba(220, 20, 60, 0.4);
       padding-bottom: 6px;
     }
 
-    .card {
-      background: rgba(22, 16, 24, 0.65);
-      border: 1px solid rgba(220, 20, 60, 0.22);
-      backdrop-filter: blur(12px);
-      border-radius: 18px;
+    .card-3d {
+      background: linear-gradient(145deg, rgba(26, 16, 28, 0.82), rgba(12, 8, 16, 0.9));
+      border: 1px solid rgba(220, 20, 60, 0.28);
+      backdrop-filter: blur(14px);
+      border-radius: 20px;
       padding: 26px 28px;
-      box-shadow: 0 10px 35px rgba(0, 0, 0, 0.6), 0 0 25px rgba(220, 20, 60, 0.08);
-      transition: transform 0.3s ease, border-color 0.3s ease;
+      box-shadow:
+        0 20px 40px rgba(0, 0, 0, 0.7),
+        0 0 30px rgba(220, 20, 60, 0.12);
+      transform-style: preserve-3d;
+      transition: transform 0.18s ease-out, border-color 0.3s ease, box-shadow 0.3s ease;
+      will-change: transform;
     }
 
-    .card:hover {
-      transform: translateY(-4px);
-      border-color: rgba(220, 20, 60, 0.55);
+    .card-3d:hover {
+      border-color: rgba(255, 77, 109, 0.75);
+      box-shadow:
+        0 25px 50px rgba(0, 0, 0, 0.85),
+        0 0 38px rgba(220, 20, 60, 0.35);
     }
 
-    /* Grid Pengalaman & Kegiatan */
+    .card-3d > * {
+      transform: translateZ(25px);
+    }
+
     .grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: 20px;
+      gap: 22px;
     }
 
     .item h3 {
       font-size: 1.15rem;
       color: #ff6b81;
-      margin-bottom: 8px;
+      margin-bottom: 6px;
     }
 
     .item span {
       font-size: 0.85rem;
-      color: #9a8fa8;
+      color: #9b8ca8;
       display: block;
       margin-bottom: 10px;
     }
 
-    .item p {
-      color: #d0c8d8;
-      font-size: 0.95rem;
+    .item p, .card-3d p {
+      color: #d7cfe0;
+      font-size: 0.96rem;
     }
 
-    /* Tombol Kontak */
     .kontak-links {
       display: flex;
       flex-wrap: wrap;
@@ -234,34 +259,39 @@
       font-weight: 600;
       font-size: 0.95rem;
       background: linear-gradient(135deg, #dc143c, #6a1b4d);
-      box-shadow: 0 0 20px rgba(220, 20, 60, 0.4);
+      box-shadow: 0 10px 25px rgba(220, 20, 60, 0.45);
       transition: all 0.3s ease;
+      transform-style: preserve-3d;
     }
 
     .kontak-links a:hover {
-      transform: scale(1.04);
-      box-shadow: 0 0 30px rgba(220, 20, 60, 0.75);
+      transform: translateY(-4px) translateZ(18px) scale(1.03);
+      box-shadow: 0 0 35px rgba(220, 20, 60, 0.85);
     }
 
     footer {
+      position: relative;
+      z-index: 5;
       text-align: center;
       padding: 40px 20px;
-      color: #7a7085;
+      color: #7d728a;
       font-size: 0.85rem;
-      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      border-top: 1px solid rgba(255, 255, 255, 0.07);
       margin-top: 60px;
     }
 
-    /* Responsif Mobile */
     @media (max-width: 600px) {
-      .hero h1 { font-size: 1.9rem; }
-      .container { padding-top: 130px; }
-      nav { gap: 8px; }
-      nav a { font-size: 0.82rem; padding: 6px 12px; }
+      .hero h1 { font-size: 2rem; }
+      .container { padding-top: 120px; }
+      nav a { font-size: 0.8rem; padding: 6px 12px; }
     }
   </style>
 </head>
 <body>
+
+  <!-- Canvas 3D WebGL -->
+  <canvas id="bg-3d"></canvas>
+  <div class="ambient-glow"></div>
 
   <!-- Navigasi -->
   <header>
@@ -274,24 +304,26 @@
     </nav>
   </header>
 
-  <!-- Beranda -->
   <div class="container">
+    <!-- Beranda -->
     <section class="hero" id="beranda">
-      <div class="foto-wrapper">
-        <!-- GANTI URL DI BAWAH DENGAN LINK FOTO ANDA -->
-        <img src="https://via.placeholder.com/300x300/1a1118/ff6b81?text=Foto+Anda" alt="Foto Profil">
+      <div class="foto-3d-wrap">
+        <div class="foto-3d" id="foto3d">
+          <!-- GANTI URL FOTO ANDA DI SINI -->
+          <img src="https://via.placeholder.com/300x300/170d14/ff6b81?text=Foto+Anda" alt="Foto Profil">
+        </div>
       </div>
       <h1>Nama Anda Di Sini</h1>
-      <p>Kreatif, stylish, dan selalu berkembang. Selamat datang di ruang portofolio pribadi saya.</p>
+      <p>Kreatif, stylish, dan selalu berkembang. Portofolio 3D interaktif dengan nuansa modern crimson & ungu.</p>
     </section>
 
     <!-- Kontak -->
     <section id="kontak">
       <h2 class="section-title">Kontak Saya</h2>
-      <div class="card">
-        <p>Ingin berkolaborasi atau sekadar menyapa? Silakan hubungi saya melalui platform berikut:</p>
+      <div class="card-3d tilt-card">
+        <p>Ingin berkolaborasi atau sekadar menyapa? Hubungi saya lewat platform berikut:</p>
         <div class="kontak-links">
-          <a href="mailto:emailanda@example.com" target="_blank">Email</a>
+          <a href="mailto:emailanda@example.com">Email</a>
           <a href="https://instagram.com/username" target="_blank">Instagram</a>
           <a href="https://wa.me/628123456789" target="_blank">WhatsApp</a>
         </div>
@@ -301,8 +333,8 @@
     <!-- About Me -->
     <section id="about">
       <h2 class="section-title">About Me</h2>
-      <div class="card">
-        <p>Saya adalah pribadi yang antusias dalam dunia kreatif dan teknologi. Saya senang mengeksplorasi ide-ide baru, mendesain tampilan yang menarik, serta membangun karya yang bermanfaat. Bagi saya, setiap proyek adalah kesempatan untuk belajar dan mengekspresikan gaya yang unik.</p>
+      <div class="card-3d tilt-card">
+        <p>Saya adalah pribadi yang antusias dalam dunia kreatif dan teknologi. Saya senang mengeksplorasi ide-ide baru, mendesain tampilan yang menarik, serta membangun karya digital yang memiliki karakter dan kedalaman visual.</p>
       </div>
     </section>
 
@@ -310,12 +342,12 @@
     <section id="pengalaman">
       <h2 class="section-title">Pengalaman</h2>
       <div class="grid">
-        <div class="card item">
-          <h3>Proyek Kreatif</h3>
+        <div class="card-3d tilt-card item">
+          <h3>Proyek Kreatif 3D & Web</h3>
           <span>2024 - Sekarang</span>
-          <p>Mengembangkan konsep desain dan karya digital dengan pendekatan modern dan stylish.</p>
+          <p>Mengembangkan konsep desain interaktif dan tampilan website modern dengan pendekatan 3D.</p>
         </div>
-        <div class="card item">
+        <div class="card-3d tilt-card item">
           <h3>Organisasi / Komunitas</h3>
           <span>2023 - 2024</span>
           <p>Aktif berkontribusi dalam kegiatan kolaboratif dan pengembangan acara kreatif.</p>
@@ -327,23 +359,143 @@
     <section id="kegiatan">
       <h2 class="section-title">Kegiatan</h2>
       <div class="grid">
-        <div class="card item">
-          <h3>Eksplorasi Desain</h3>
+        <div class="card-3d tilt-card item">
+          <h3>Eksplorasi Desain & Efek 3D</h3>
           <span>Rutin</span>
-          <p>Belajar tren visual terbaru, tipografi, dan pengalaman pengguna.</p>
+          <p>Belajar tren visual terbaru, animasi web, dan pengalaman pengguna yang imersif.</p>
         </div>
-        <div class="card item">
-          <h3>Kegiatan Sosial & Komunitas</h3>
+        <div class="card-3d tilt-card item">
+          <h3>Kegiatan Sosial & Workshop</h3>
           <span>Berkala</span>
-          <p>Terlibat dalam acara berbagi ilmu, workshop, dan kegiatan positif lainnya.</p>
+          <p>Terlibat dalam acara berbagi ilmu, workshop kreatif, dan kegiatan positif lainnya.</p>
         </div>
       </div>
     </section>
   </div>
 
   <footer>
-    &copy; 2026 Portofolio Pribadi. Dibuat dengan gaya.
+    &copy; 2026 Portofolio 3D Interaktif. Dibuat dengan gaya.
   </footer>
 
+  <!-- Three.js CDN untuk latar 3D WebGL -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script>
+    /* =========================
+       1. LATAR BELAKANG 3D WEBGL
+       ========================= */
+    const canvas = document.getElementById('bg-3d');
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
+    camera.position.z = 18;
+
+    const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+    // Objek 3D tengah: torus knot wireframe merah crimson
+    const knotGeo = new THREE.TorusKnotGeometry(4.2, 1.1, 120, 18);
+    const knotMat = new THREE.MeshBasicMaterial({
+      color: 0xdc143c,
+      wireframe: true,
+      transparent: true,
+      opacity: 0.18
+    });
+    const knot = new THREE.Mesh(knotGeo, knotMat);
+    knot.position.set(0, 0, -4);
+    scene.add(knot);
+
+    // Partikel 3D bercahaya merah & ungu
+    const particleCount = 650;
+    const positions = new Float32Array(particleCount * 3);
+    const colors = new Float32Array(particleCount * 3);
+    const c1 = new THREE.Color(0xff2a55);
+    const c2 = new THREE.Color(0x9b59ff);
+    const c3 = new THREE.Color(0x6b1028);
+
+    for (let i = 0; i < particleCount; i++) {
+      positions[i * 3] = (Math.random() - 0.5) * 48;
+      positions[i * 3 + 1] = (Math.random() - 0.5) * 32;
+      positions[i * 3 + 2] = (Math.random() - 0.5) * 30;
+
+      const mixed = Math.random() > 0.5 ? c1.clone().lerp(c2, Math.random()) : c3.clone().lerp(c1, Math.random());
+      colors[i * 3] = mixed.r;
+      colors[i * 3 + 1] = mixed.g;
+      colors[i * 3 + 2] = mixed.b;
+    }
+
+    const pGeo = new THREE.BufferGeometry();
+    pGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+    pGeo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+    const pMat = new THREE.PointsMaterial({
+      size: 0.18,
+      vertexColors: true,
+      transparent: true,
+      opacity: 0.85
+    });
+    const particles = new THREE.Points(pGeo, pMat);
+    scene.add(particles);
+
+    // Interaksi mouse untuk kamera & objek 3D
+    let mouseX = 0, mouseY = 0;
+    window.addEventListener('mousemove', (e) => {
+      mouseX = (e.clientX / window.innerWidth - 0.5) * 2;
+      mouseY = (e.clientY / window.innerHeight - 0.5) * 2;
+    });
+
+    function animate3D() {
+      requestAnimationFrame(animate3D);
+
+      knot.rotation.x += 0.003;
+      knot.rotation.y += 0.005;
+      knot.rotation.y += (mouseX * 0.015 - knot.rotation.y * 0.001);
+
+      particles.rotation.y += 0.0007;
+      particles.rotation.x += 0.0003;
+
+      camera.position.x += (mouseX * 2.5 - camera.position.x) * 0.04;
+      camera.position.y += (-mouseY * 1.8 - camera.position.y) * 0.04;
+      camera.lookAt(scene.position);
+
+      renderer.render(scene, camera);
+    }
+    animate3D();
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    /* =========================
+       2. EFEK TILT 3D PADA KARTU
+       ========================= */
+    const cards = document.querySelectorAll('.tilt-card');
+    cards.forEach((card) => {
+      card.addEventListener('mousemove', (e) => {
+        const rect = card.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        const centerX = rect.width / 2;
+        const centerY = rect.height / 2;
+        const rotateX = ((y - centerY) / centerY) * -10;
+        const rotateY = ((x - centerX) / centerX) * 10;
+        card.style.transform = `rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateZ(12px)`;
+      });
+
+      card.addEventListener('mouseleave', () => {
+        card.style.transform = 'rotateX(0deg) rotateY(0deg) translateZ(0px)';
+      });
+    });
+
+    /* =========================
+       3. FOTO PROFIL 3D IKUT MOUSE
+       ========================= */
+    const foto3d = document.getElementById('foto3d');
+    window.addEventListener('mousemove', (e) => {
+      const x = (e.clientX / window.innerWidth - 0.5) * 2;
+      const y = (e.clientY / window.innerHeight - 0.5) * 2;
+      foto3d.style.transform = `rotateY(${x * 14}deg) rotateX(${-y * 14}deg)`;
+    });
+  </script>
 </body>
 </html>
