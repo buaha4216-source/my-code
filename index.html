@@ -3,14 +3,347 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Portofolio Saya</title>
+  <title>Portofolio Pribadi</title>
   <style>
-    body { font-family: Arial, sans-serif; margin: 40px; }
-    h1 { color: #333; }
+    /* Reset & Dasar */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #070709;
+      color: #f0f0f5;
+      overflow-x: hidden;
+      position: relative;
+      line-height: 1.6;
+    }
+
+    /* Efek Latar Belakang Gradasi Merah Crimson, Ungu Keabuan, Merah Redup */
+    body::before {
+      content: "";
+      position: fixed;
+      top: -20%;
+      left: -10%;
+      width: 70vw;
+      height: 70vw;
+      background: radial-gradient(circle, rgba(220, 20, 60, 0.35) 0%, rgba(110, 20, 60, 0.18) 40%, rgba(50, 30, 60, 0) 70%);
+      filter: blur(90px);
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    body::after {
+      content: "";
+      position: fixed;
+      bottom: -20%;
+      right: -10%;
+      width: 65vw;
+      height: 65vw;
+      background: radial-gradient(circle, rgba(139, 0, 50, 0.35) 0%, rgba(70, 40, 80, 0.2) 45%, rgba(0, 0, 0, 0) 75%);
+      filter: blur(100px);
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    /* Navigasi Atas */
+    header {
+      position: fixed;
+      top: 0;
+      width: 100%;
+      z-index: 100;
+      backdrop-filter: blur(14px);
+      background: rgba(10, 8, 12, 0.65);
+      border-bottom: 1px solid rgba(220, 20, 60, 0.25);
+    }
+
+    nav {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 16px 24px;
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    nav a {
+      color: #e0dbe5;
+      text-decoration: none;
+      font-size: 0.92rem;
+      font-weight: 500;
+      padding: 8px 18px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(255, 255, 255, 0.03);
+      transition: all 0.3s ease;
+      letter-spacing: 0.5px;
+    }
+
+    nav a:hover {
+      color: #fff;
+      border-color: rgba(220, 20, 60, 0.8);
+      background: rgba(220, 20, 60, 0.2);
+      box-shadow: 0 0 18px rgba(220, 20, 60, 0.45);
+      transform: translateY(-2px);
+    }
+
+    /* Container Umum */
+    .container {
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 120px 24px 60px;
+    }
+
+    /* Beranda (Hero) */
+    .hero {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      min-height: 80vh;
+      justify-content: center;
+      gap: 24px;
+    }
+
+    .foto-wrapper {
+      position: relative;
+      width: 180px;
+      height: 180px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .foto-wrapper::before {
+      content: "";
+      position: absolute;
+      inset: -8px;
+      border-radius: 50%;
+      background: conic-gradient(from 0deg, #dc143c, #8b1e5b, #4a2c5a, #b0103a, #dc143c);
+      filter: blur(12px);
+      opacity: 0.85;
+      animation: rotateGlow 8s linear infinite;
+      z-index: 0;
+    }
+
+    .foto-wrapper img {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 50%;
+      border: 3px solid rgba(255, 255, 255, 0.15);
+      background: #1a1118;
+    }
+
+    @keyframes rotateGlow {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    .hero h1 {
+      font-size: 2.5rem;
+      font-weight: 700;
+      background: linear-gradient(90deg, #ffffff, #ff6b81, #b388ff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      letter-spacing: -0.5px;
+    }
+
+    .hero p {
+      max-width: 550px;
+      color: #b8b0c0;
+      font-size: 1.05rem;
+    }
+
+    /* Kartu Section */
+    section {
+      padding: 70px 0 20px;
+    }
+
+    .section-title {
+      font-size: 1.7rem;
+      margin-bottom: 28px;
+      display: inline-block;
+      background: linear-gradient(90deg, #ff4d6d, #b388ff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      border-bottom: 2px solid rgba(220, 20, 60, 0.35);
+      padding-bottom: 6px;
+    }
+
+    .card {
+      background: rgba(22, 16, 24, 0.65);
+      border: 1px solid rgba(220, 20, 60, 0.22);
+      backdrop-filter: blur(12px);
+      border-radius: 18px;
+      padding: 26px 28px;
+      box-shadow: 0 10px 35px rgba(0, 0, 0, 0.6), 0 0 25px rgba(220, 20, 60, 0.08);
+      transition: transform 0.3s ease, border-color 0.3s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(220, 20, 60, 0.55);
+    }
+
+    /* Grid Pengalaman & Kegiatan */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 20px;
+    }
+
+    .item h3 {
+      font-size: 1.15rem;
+      color: #ff6b81;
+      margin-bottom: 8px;
+    }
+
+    .item span {
+      font-size: 0.85rem;
+      color: #9a8fa8;
+      display: block;
+      margin-bottom: 10px;
+    }
+
+    .item p {
+      color: #d0c8d8;
+      font-size: 0.95rem;
+    }
+
+    /* Tombol Kontak */
+    .kontak-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-top: 18px;
+    }
+
+    .kontak-links a {
+      display: inline-block;
+      padding: 12px 24px;
+      border-radius: 999px;
+      text-decoration: none;
+      color: #fff;
+      font-weight: 600;
+      font-size: 0.95rem;
+      background: linear-gradient(135deg, #dc143c, #6a1b4d);
+      box-shadow: 0 0 20px rgba(220, 20, 60, 0.4);
+      transition: all 0.3s ease;
+    }
+
+    .kontak-links a:hover {
+      transform: scale(1.04);
+      box-shadow: 0 0 30px rgba(220, 20, 60, 0.75);
+    }
+
+    footer {
+      text-align: center;
+      padding: 40px 20px;
+      color: #7a7085;
+      font-size: 0.85rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      margin-top: 60px;
+    }
+
+    /* Responsif Mobile */
+    @media (max-width: 600px) {
+      .hero h1 { font-size: 1.9rem; }
+      .container { padding-top: 130px; }
+      nav { gap: 8px; }
+      nav a { font-size: 0.82rem; padding: 6px 12px; }
+    }
   </style>
 </head>
 <body>
-  <h1>Halo, Saya Pemula</h1>
-  <p>Selamat datang di portofolio saya.</p>
+
+  <!-- Navigasi -->
+  <header>
+    <nav>
+      <a href="#beranda">Beranda</a>
+      <a href="#kontak">Kontak</a>
+      <a href="#about">About Me</a>
+      <a href="#pengalaman">Pengalaman</a>
+      <a href="#kegiatan">Kegiatan</a>
+    </nav>
+  </header>
+
+  <!-- Beranda -->
+  <div class="container">
+    <section class="hero" id="beranda">
+      <div class="foto-wrapper">
+        <!-- GANTI URL DI BAWAH DENGAN LINK FOTO ANDA -->
+        <img src="https://via.placeholder.com/300x300/1a1118/ff6b81?text=Foto+Anda" alt="Foto Profil">
+      </div>
+      <h1>Nama Anda Di Sini</h1>
+      <p>Kreatif, stylish, dan selalu berkembang. Selamat datang di ruang portofolio pribadi saya.</p>
+    </section>
+
+    <!-- Kontak -->
+    <section id="kontak">
+      <h2 class="section-title">Kontak Saya</h2>
+      <div class="card">
+        <p>Ingin berkolaborasi atau sekadar menyapa? Silakan hubungi saya melalui platform berikut:</p>
+        <div class="kontak-links">
+          <a href="mailto:emailanda@example.com" target="_blank">Email</a>
+          <a href="https://instagram.com/username" target="_blank">Instagram</a>
+          <a href="https://wa.me/628123456789" target="_blank">WhatsApp</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- About Me -->
+    <section id="about">
+      <h2 class="section-title">About Me</h2>
+      <div class="card">
+        <p>Saya adalah pribadi yang antusias dalam dunia kreatif dan teknologi. Saya senang mengeksplorasi ide-ide baru, mendesain tampilan yang menarik, serta membangun karya yang bermanfaat. Bagi saya, setiap proyek adalah kesempatan untuk belajar dan mengekspresikan gaya yang unik.</p>
+      </div>
+    </section>
+
+    <!-- Pengalaman -->
+    <section id="pengalaman">
+      <h2 class="section-title">Pengalaman</h2>
+      <div class="grid">
+        <div class="card item">
+          <h3>Proyek Kreatif</h3>
+          <span>2024 - Sekarang</span>
+          <p>Mengembangkan konsep desain dan karya digital dengan pendekatan modern dan stylish.</p>
+        </div>
+        <div class="card item">
+          <h3>Organisasi / Komunitas</h3>
+          <span>2023 - 2024</span>
+          <p>Aktif berkontribusi dalam kegiatan kolaboratif dan pengembangan acara kreatif.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Kegiatan -->
+    <section id="kegiatan">
+      <h2 class="section-title">Kegiatan</h2>
+      <div class="grid">
+        <div class="card item">
+          <h3>Eksplorasi Desain</h3>
+          <span>Rutin</span>
+          <p>Belajar tren visual terbaru, tipografi, dan pengalaman pengguna.</p>
+        </div>
+        <div class="card item">
+          <h3>Kegiatan Sosial & Komunitas</h3>
+          <span>Berkala</span>
+          <p>Terlibat dalam acara berbagi ilmu, workshop, dan kegiatan positif lainnya.</p>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <footer>
+    &copy; 2026 Portofolio Pribadi. Dibuat dengan gaya.
+  </footer>
+
 </body>
 </html>
